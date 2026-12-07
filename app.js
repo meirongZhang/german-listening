@@ -81,6 +81,7 @@ function render() {
   status.textContent = '';
   byId('module-title').textContent = modules[section].title;
   byId('module-description').textContent = modules[section].description;
+  byId('numbers-extension').hidden = section !== 'numbers';
   const counter = byId('counter');
   const item = currentLesson();
   if (section === 'notebook' && !item) {

@@ -75,6 +75,9 @@ h2{margin:0;font-size:1.42rem}
 .actions .primary{margin-left:auto}
 .status{color:var(--accent);margin:0;line-height:1.5}
 .status:not(:empty){margin-top:10px}
+.extension{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;margin-top:16px;padding-top:8px;border-top:1px solid var(--line)}
+.extension a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
+.extension span{color:var(--muted);font-size:.84rem;line-height:1.55}
 .review-list{padding-left:0;list-style:none;margin:0;display:grid;gap:8px}
 .review-list li{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
 .review-list span{color:var(--muted);font-size:.85rem}
