@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#201a17">
   <meta name="description" content="用德国母语者录音练习德语听力、数字辨听和日常口语。">
   <title>Hörbar · 德语听力训练</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <header class="masthead">
@@ -27,13 +27,13 @@
     </section>
     <nav id="modules" aria-label="训练模块"></nav>
     <section class="workbench" aria-labelledby="module-title">
-      <div class="section-head">
+      <div class="section-head" id="section-head">
         <div><h2 id="module-title"></h2><p id="module-description"></p></div>
         <span id="counter"></span>
       </div>
       <section class="number-practice" id="number-practice" aria-labelledby="numbers-title" hidden>
         <audio id="numbers-audio" preload="none"></audio>
-        <h3 id="numbers-title">A1 数字听写</h3>
+        <h2 id="numbers-title">数字听力</h2>
         <div id="numbers-categories" class="number-categories" role="group" aria-label="题目类别"></div>
         <div class="number-controls">
           <select id="numbers-mode" aria-label="练习方式"><option value="dictation">逐题听写</option><option value="loop">连续听 · 每题两遍</option><option value="errors">错题重练</option></select>
@@ -68,10 +68,6 @@
           <button class="secondary" id="numbers-next" type="button">下一题</button>
         </div>
       </section>
-      <div class="number-subhead" id="human-numbers-title" hidden>
-        <h3>真人录音 · 数字辨听</h3>
-        <span class="exercise-count" id="human-numbers-counter"></span>
-      </div>
       <div id="exercise"></div>
       <p class="status" id="status" role="status"></p>
     </section>

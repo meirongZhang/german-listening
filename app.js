@@ -55,7 +55,7 @@ nav.innerHTML = Object.entries(modules).map(([id, info]) =>
 credits.innerHTML = '<h2>录音来源与授权</h2><p>标注为真人录音的音频由德国柏林母语者 ' +
   '<a href="https://commons.wikimedia.org/wiki/User:Jeuwre">Jeuwre</a>。音频由 Wikimedia Commons 提供，采用 ' +
   '<a href="' + license + '">CC BY-SA 4.0</a> 授权。本站使用 Commons 转码的 MP3，保留原始录音内容。</p>' +
-  '<p>A1 数字听写题库使用原站的 ElevenLabs Marcus 合成语音，播放器会标注语音来源。</p>' +
+  '<p>数字听力题库使用原站的 ElevenLabs Marcus 合成语音，播放器会标注语音来源。</p>' +
   '<ul>' + Object.entries(clips).map(([id, [, text]]) => '<li><a href="' + source(id) +
     '" lang="de">' + text + (id === 'morning2' ? ' (2)' : '') + '</a></li>').join('') + '</ul>';
 
@@ -84,12 +84,21 @@ function render() {
   choice = null;
   revealed = false;
   status.textContent = '';
+  const isNumbers = section === 'numbers';
+  numberPractice.hidden = !isNumbers;
+  byId('section-head').hidden = isNumbers;
+  exercise.hidden = isNumbers;
+  numberPractice.parentElement.setAttribute('aria-labelledby', isNumbers ? 'numbers-title' : 'module-title');
+  if (isNumbers) {
+    exercise.replaceChildren();
+    audio.removeAttribute('src');
+    audio.load();
+    return;
+  }
+
   byId('module-title').textContent = modules[section].title;
   byId('module-description').textContent = modules[section].description;
-  numberPractice.hidden = section !== 'numbers';
-  byId('human-numbers-title').hidden = section !== 'numbers';
-  byId('counter').hidden = section === 'numbers';
-  const counter = byId(section === 'numbers' ? 'human-numbers-counter' : 'counter');
+  const counter = byId('counter');
   const item = currentLesson();
   if (section === 'notebook' && !item) {
     counter.textContent = mistakes.size + ' 题';
