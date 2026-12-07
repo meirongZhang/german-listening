@@ -12,3 +12,5 @@ Hörbar 是面向 iPhone 和桌面浏览器的德语听力训练台。包含真�
 11 段真人录音由德国柏林母语者 [Jeuwre](https://commons.wikimedia.org/wiki/User:Jeuwre) 录制，依 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 使用。本站使用 Wikimedia Commons 生成的 MP3 转码，未编辑录音内容。每段原始文件的链接见站内「录音来源与授权」及 `lessons.js`。
 
 A1 数字听写的 270 道题目和 MP3 来自 [A1 德语听力原站](https://a1-zahlen-hoeren.sugaryhill512.chatgpt.site/)，涵盖数字、欧元金额、号码、日期和时间。其音频为 ElevenLabs Marcus 合成语音，站内已标注来源。
+
+连读弱读的两组练习及五段合成音频来自 [Deutsch Hörlabor 的连读练习页](https://deutsch-hoerlabor-mia.sugaryhill512.chatgpt.site/hoeren/)。

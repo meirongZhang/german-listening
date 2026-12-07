@@ -1,5 +1,6 @@
-import { clips, license, modules, practice, source } from './lessons.js';
+import { clips, license, modules, practice, source } from './lessons.js?v=3';
 import { mountNumberPractice } from './numbers/practice.js';
+import { mountReductionPractice } from './reductions/practice.js';
 
 const byId = id => document.getElementById(id);
 const audio = byId('audio');
@@ -9,6 +10,8 @@ const credits = byId('sources');
 const nav = byId('modules');
 const numberPractice = byId('number-practice');
 const stopNumberPractice = mountNumberPractice(numberPractice, () => audio.pause());
+const reductionPractice = byId('reduction-practice');
+const stopReductionPractice = mountReductionPractice(reductionPractice);
 const savedKey = 'horbar-mistakes-v1';
 const rates = [0.75, 1, 1.25];
 const positions = {};
@@ -56,12 +59,14 @@ credits.innerHTML = '<h2>录音来源与授权</h2><p>标注为真人录音的�
   '<a href="https://commons.wikimedia.org/wiki/User:Jeuwre">Jeuwre</a>。音频由 Wikimedia Commons 提供，采用 ' +
   '<a href="' + license + '">CC BY-SA 4.0</a> 授权。本站使用 Commons 转码的 MP3，保留原始录音内容。</p>' +
   '<p>数字听力题库使用原站的 ElevenLabs Marcus 合成语音，播放器会标注语音来源。</p>' +
+  '<p>连读弱读使用 Deutsch Hörlabor 的德语合成示范音频。</p>' +
   '<ul>' + Object.entries(clips).map(([id, [, text]]) => '<li><a href="' + source(id) +
     '" lang="de">' + text + (id === 'morning2' ? ' (2)' : '') + '</a></li>').join('') + '</ul>';
 
 function renderRoute() {
   const hash = location.hash.slice(1);
   if (section === 'numbers' && hash !== 'numbers') stopNumberPractice();
+  if (section === 'reductions' && hash !== 'reductions') stopReductionPractice();
   if (hash === 'sources') {
     credits.hidden = false;
     credits.scrollIntoView();
@@ -85,25 +90,37 @@ function render() {
   revealed = false;
   status.textContent = '';
   const isNumbers = section === 'numbers';
+  const isReductions = section === 'reductions';
   numberPractice.hidden = !isNumbers;
+  reductionPractice.hidden = !isReductions;
   byId('section-head').hidden = isNumbers;
-  exercise.hidden = isNumbers;
+  exercise.hidden = isNumbers || isReductions;
   numberPractice.parentElement.setAttribute('aria-labelledby', isNumbers ? 'numbers-title' : 'module-title');
-  if (isNumbers) {
+  byId('module-title').textContent = modules[section].title;
+  const description = byId('module-description');
+  description.textContent = modules[section].description ?? '';
+  description.hidden = !description.textContent;
+  const counter = byId('counter');
+  if (isNumbers || isReductions) {
+    counter.textContent = '';
     exercise.replaceChildren();
     audio.removeAttribute('src');
     audio.load();
     return;
   }
 
-  byId('module-title').textContent = modules[section].title;
-  byId('module-description').textContent = modules[section].description;
-  const counter = byId('counter');
   const item = currentLesson();
-  if (section === 'notebook' && !item) {
-    counter.textContent = mistakes.size + ' 题';
+  const isLoop = section === 'loop';
+  if (!item && !isLoop) {
     audio.removeAttribute('src');
     audio.load();
+    if (section !== 'notebook') {
+      counter.textContent = '';
+      exercise.innerHTML = '<p>暂无练习。</p>';
+      return;
+    }
+
+    counter.textContent = mistakes.size + ' 题';
     exercise.innerHTML = mistakes.size ? '<ul class="review-list">' + practice
       .filter(lesson => mistakes.has(lesson.id))
       .map(lesson => '<li><span>' + modules[lesson.module].title + ' · 第 ' +
@@ -112,7 +129,6 @@ function render() {
       '</ul>' : '<p>还没有待复习的题目。</p><a href="#real">去做真人听力</a>';
     return;
   }
-  const isLoop = section === 'loop';
   const id = isLoop ? loopClip : item.clip;
   counter.textContent = isLoop ? '' : section === 'notebook' ? '复习中' :
     ((positions[section] || 0) + 1) + ' / ' + lessonList().length;

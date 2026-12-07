@@ -29,16 +29,7 @@ export const modules = {
   },
   reductions: {
     title: '连读弱读',
-    description: '听重音之间的词尾变化，留意哪些音节变短了。',
-    prompt: '根据录音，哪项描述最贴切？',
-    exercises: [
-      ['morning', ['重读词尾 -en', '-en 的 e 弱化，n 承担音节', '两个词都以 m 开头'], 1,
-        '在录音里，guten 的尾部接近 [tn̩]。Morgen 的末尾也听不到完整的 e。'],
-      ['morning2', ['首个词的尾部比 gu- 更重', 'Morgen 的尾部有清楚的长元音', 'Morgen 的尾部可听成 [ɡŋ̍]'], 2,
-        '这段录音中，Morgen 末尾的鼻音发音位置接近前面的 g，相比第一段的 [ɡn̩] 更靠后。'],
-      ['evening', ['guten 的 -en 较弱，Abend 的首音节较突出', 'guten 的最后一节最重', '两个词都省掉了起始音'], 0,
-        '对比 Guten Morgen 和 Guten Abend，留意 Guten 的弱尾以及下一词首音节的重音。'],
-    ],
+    description: '先听单独的词组，再听它放进整句里的发音。',
   },
   numbers: {
     title: '数字听力',

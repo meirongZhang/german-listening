@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#201a17">
   <meta name="description" content="用德国母语者录音练习德语听力、数字辨听和日常口语。">
   <title>Hörbar · 德语听力训练</title>
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./app.js?v=2"></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script type="module" src="./app.js?v=4"></script>
 </head>
 <body>
   <header class="masthead">
@@ -68,6 +68,41 @@
           <button class="secondary" id="numbers-next" type="button">下一题</button>
         </div>
       </section>
+      <div id="reduction-practice" hidden>
+        <audio id="reduction-audio" preload="none"></audio>
+        <div class="player">
+          <div class="player-top">
+            <span class="source-label">合成语音 · 德语连读示范</span>
+            <span class="time" id="reduction-counter"></span>
+          </div>
+          <p id="reduction-chunk-text" lang="de"></p>
+          <div class="player-controls">
+            <button type="button" class="play" id="reduction-chunk">▶ 播放词组</button>
+            <button type="button" class="secondary" id="reduction-sentence">▶ 播放整句</button>
+            <button type="button" class="secondary" id="reduction-slow" aria-pressed="false">慢速</button>
+            <button type="button" class="secondary" id="reduction-loop" aria-pressed="false">循环</button>
+            <button type="button" class="secondary" id="reduction-stop">停止</button>
+          </div>
+          <p id="reduction-notice" role="status"></p>
+        </div>
+        <div class="answer" id="reduction-demo-row">
+          <p id="reduction-demo-label">8 秒示范 · 先慢速，再正常速度</p>
+          <audio id="reduction-demo" controls loop preload="none" src="./reductions/audio/kann-er-demo.mp3" aria-labelledby="reduction-demo-label"></audio>
+          <p>跟读 <strong lang="de">Kann‿er das?</strong>（他会这个吗？）</p>
+        </div>
+        <div class="answer" id="reduction-answer" hidden>
+          <p><strong id="reduction-sentence-text" lang="de"></strong></p>
+          <p id="reduction-translation"></p>
+          <p id="reduction-full"></p>
+          <p><strong id="reduction-focus" lang="de"></strong></p>
+          <p id="reduction-tip"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" id="reduction-reveal" aria-expanded="false" aria-controls="reduction-answer">看原句</button>
+          <button type="button" class="secondary" id="reduction-previous">上一句</button>
+          <button type="button" class="primary" id="reduction-next">下一句</button>
+        </div>
+      </div>
       <div id="exercise"></div>
       <p class="status" id="status" role="status"></p>
     </section>
