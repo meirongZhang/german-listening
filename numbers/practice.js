@@ -15,7 +15,11 @@ export function mountNumberPractice(root, onPlay) {
   const buttons = categories.map(([id,label,count])=>{
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = label+' · '+count;
+    button.className = 'secondary';
+    button.setAttribute('aria-label', label + ' · ' + count);
+    const quantity = document.createElement('span');
+    quantity.textContent = count + ' 题';
+    button.append(label, quantity);
     button.onclick = () => { filter = id; reset(); };
     el('categories').append(button);
     return button;
@@ -54,7 +58,7 @@ export function mountNumberPractice(root, onPlay) {
     el('answer').inputMode = q?.category==='times' || q?.category==='dates' ? 'text' : q?.category==='prices' ? 'decimal' : 'numeric';
     el('answer').value = q ? drafts.get(q.id) || '' : '';
     el('practice').hidden = !q || mode==='loop';
-    el('play').textContent = mode==='loop' ? '开始循环听' : '播放本题';
+    el('play').textContent = mode==='loop' ? '▶ 开始循环听' : '▶ 播放本题';
     el('play').disabled = !q;
     el('repeat').disabled = !q;
     el('prev').disabled = index===0;

@@ -34,22 +34,22 @@
       <section class="number-practice" id="number-practice" aria-labelledby="numbers-title" hidden>
         <audio id="numbers-audio" preload="none"></audio>
         <h3 id="numbers-title">A1 数字听写</h3>
-        <div id="numbers-categories" class="number-controls" aria-label="题目类别"></div>
+        <div id="numbers-categories" class="number-categories" role="group" aria-label="题目类别"></div>
         <div class="number-controls">
-          <label for="numbers-mode">练习方式</label>
-          <select id="numbers-mode"><option value="dictation">逐题听写</option><option value="loop">连续听 · 每题两遍</option><option value="errors">错题重练</option></select>
+          <select id="numbers-mode" aria-label="练习方式"><option value="dictation">逐题听写</option><option value="loop">连续听 · 每题两遍</option><option value="errors">错题重练</option></select>
           <button class="secondary" id="numbers-shuffle" type="button">打乱顺序</button>
         </div>
-        <div class="number-player">
-          <p id="numbers-progress"></p>
-          <div class="number-controls">
-            <button class="primary" id="numbers-play" type="button">播放本题</button>
+        <div class="player number-player">
+          <div class="player-top">
+            <span class="source-label" id="numbers-source"></span>
+            <span class="time" id="numbers-progress"></span>
+          </div>
+          <div class="player-controls">
+            <button class="play" id="numbers-play" type="button">播放本题</button>
             <button class="secondary" id="numbers-repeat" type="button" aria-pressed="false">循环本题</button>
             <button class="secondary" id="numbers-stop" type="button" disabled>停止</button>
-            <label for="numbers-rate">语速</label>
-            <select id="numbers-rate"><option value="1">原速</option><option value="0.8">0.8 倍速</option><option value="0.65">0.65 倍速</option></select>
+            <select id="numbers-rate" aria-label="播放速度"><option value="1">原速</option><option value="0.8">0.8 倍速</option><option value="0.65">0.65 倍速</option></select>
           </div>
-          <p class="number-source" id="numbers-source"></p>
           <p id="numbers-notice" role="status"></p>
         </div>
         <form id="numbers-practice" class="number-form">
@@ -68,7 +68,10 @@
           <button class="secondary" id="numbers-next" type="button">下一题</button>
         </div>
       </section>
-      <h3 class="human-numbers-title" id="human-numbers-title" hidden>真人录音 · 数字辨听</h3>
+      <div class="number-subhead" id="human-numbers-title" hidden>
+        <h3>真人录音 · 数字辨听</h3>
+        <span class="exercise-count" id="human-numbers-counter"></span>
+      </div>
       <div id="exercise"></div>
       <p class="status" id="status" role="status"></p>
     </section>

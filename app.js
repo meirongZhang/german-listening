@@ -88,7 +88,8 @@ function render() {
   byId('module-description').textContent = modules[section].description;
   numberPractice.hidden = section !== 'numbers';
   byId('human-numbers-title').hidden = section !== 'numbers';
-  const counter = byId('counter');
+  byId('counter').hidden = section === 'numbers';
+  const counter = byId(section === 'numbers' ? 'human-numbers-counter' : 'counter');
   const item = currentLesson();
   if (section === 'notebook' && !item) {
     counter.textContent = mistakes.size + ' 题';
