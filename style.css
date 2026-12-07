@@ -48,7 +48,18 @@ h2{margin:0;font-size:1.42rem}
 .play{background:#fa9a6d;color:#261a14}
 .primary{background:var(--dark);color:var(--paper)}
 .secondary,select,.choice{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 13px}
-.player select,.player .secondary{background:#362b24;color:var(--paper);border-color:#715b4b}
+.player .secondary{background:#362b24;color:var(--paper);border-color:#715b4b}
+.player select{
+  appearance:none;
+  background-color:#362b24;
+  background-image:linear-gradient(45deg,transparent 50%,var(--paper) 50%),linear-gradient(135deg,var(--paper) 50%,transparent 50%);
+  background-position:right 15px center,right 10px center;
+  background-size:5px 5px;
+  background-repeat:no-repeat;
+  color:var(--paper);
+  border-color:#715b4b;
+  padding-right:27px;
+}
 .time{margin-left:auto;color:#e9dacb;font: .79rem ui-monospace,monospace;white-space:nowrap}
 .quiz{margin-top:16px}
 .quiz p{line-height:1.6;margin:0 0 10px}
@@ -85,6 +96,7 @@ footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);fo
   .wave{height:48px;gap:2px}
   .choice{padding-inline:6px;font-size:.87rem}
   .player-controls{gap:6px}
-  .player-controls button,.player-controls select{padding-inline:8px;font-size:.88rem}
+  .player-controls button{padding-inline:8px;font-size:.88rem}
+  select{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){nav a,button{transition:background-color .15s,border-color .15s}}
