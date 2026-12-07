@@ -42,7 +42,7 @@ export const modules = {
   },
   numbers: {
     title: '数字听力',
-    description: '辨认相近的数字，听清个位和十位的顺序。',
+    description: '听写数字、欧元金额、号码、日期和时间，也可以练习真人数字辨听。',
     prompt: '录音里的数字是几？',
     exercises: [
       ['nineteen', ['90', '19', '9'], 1],

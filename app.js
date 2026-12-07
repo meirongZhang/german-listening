@@ -1,4 +1,5 @@
 import { clips, license, modules, practice, source } from './lessons.js';
+import { mountNumberPractice } from './numbers/practice.js';
 
 const byId = id => document.getElementById(id);
 const audio = byId('audio');
@@ -6,6 +7,8 @@ const exercise = byId('exercise');
 const status = byId('status');
 const credits = byId('sources');
 const nav = byId('modules');
+const numberPractice = byId('number-practice');
+const stopNumberPractice = mountNumberPractice(numberPractice, () => audio.pause());
 const savedKey = 'horbar-mistakes-v1';
 const rates = [0.75, 1, 1.25];
 const positions = {};
@@ -49,14 +52,16 @@ function currentLesson() {
 nav.innerHTML = Object.entries(modules).map(([id, info]) =>
   '<a href="#' + id + '" data-section="' + id + '">' + info.title + '</a>').join('');
 
-credits.innerHTML = '<h2>录音来源与授权</h2><p>所有音频均为真人录音，录制者为德国柏林母语者 ' +
+credits.innerHTML = '<h2>录音来源与授权</h2><p>标注为真人录音的音频由德国柏林母语者 ' +
   '<a href="https://commons.wikimedia.org/wiki/User:Jeuwre">Jeuwre</a>。音频由 Wikimedia Commons 提供，采用 ' +
-  '<a href="' + license + '">CC BY-SA 4.0</a> 授权。本站使用 Commons 转码的 MP3，保留原始录音内容。本站未使用合成语音。</p>' +
+  '<a href="' + license + '">CC BY-SA 4.0</a> 授权。本站使用 Commons 转码的 MP3，保留原始录音内容。</p>' +
+  '<p>A1 数字听写题库使用原站的 ElevenLabs Marcus 合成语音，播放器会标注语音来源。</p>' +
   '<ul>' + Object.entries(clips).map(([id, [, text]]) => '<li><a href="' + source(id) +
     '" lang="de">' + text + (id === 'morning2' ? ' (2)' : '') + '</a></li>').join('') + '</ul>';
 
 function renderRoute() {
   const hash = location.hash.slice(1);
+  if (section === 'numbers' && hash !== 'numbers') stopNumberPractice();
   if (hash === 'sources') {
     credits.hidden = false;
     credits.scrollIntoView();
@@ -81,7 +86,8 @@ function render() {
   status.textContent = '';
   byId('module-title').textContent = modules[section].title;
   byId('module-description').textContent = modules[section].description;
-  byId('numbers-extension').hidden = section !== 'numbers';
+  numberPractice.hidden = section !== 'numbers';
+  byId('human-numbers-title').hidden = section !== 'numbers';
   const counter = byId('counter');
   const item = currentLesson();
   if (section === 'notebook' && !item) {
@@ -262,5 +268,6 @@ for (const event of ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended', '
 audio.addEventListener('error', () => {
   if (audio.getAttribute('src')) status.textContent = '录音加载失败。请点重听，或打开原始录音。';
 });
+audio.addEventListener('play', stopNumberPractice);
 window.addEventListener('hashchange', renderRoute);
 renderRoute();

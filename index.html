@@ -31,12 +31,46 @@
         <div><h2 id="module-title"></h2><p id="module-description"></p></div>
         <span id="counter"></span>
       </div>
+      <section class="number-practice" id="number-practice" aria-labelledby="numbers-title" hidden>
+        <audio id="numbers-audio" preload="none"></audio>
+        <h3 id="numbers-title">A1 数字听写</h3>
+        <div id="numbers-categories" class="number-controls" aria-label="题目类别"></div>
+        <div class="number-controls">
+          <label for="numbers-mode">练习方式</label>
+          <select id="numbers-mode"><option value="dictation">逐题听写</option><option value="loop">连续听 · 每题两遍</option><option value="errors">错题重练</option></select>
+          <button class="secondary" id="numbers-shuffle" type="button">打乱顺序</button>
+        </div>
+        <div class="number-player">
+          <p id="numbers-progress"></p>
+          <div class="number-controls">
+            <button class="primary" id="numbers-play" type="button">播放本题</button>
+            <button class="secondary" id="numbers-repeat" type="button" aria-pressed="false">循环本题</button>
+            <button class="secondary" id="numbers-stop" type="button" disabled>停止</button>
+            <label for="numbers-rate">语速</label>
+            <select id="numbers-rate"><option value="1">原速</option><option value="0.8">0.8 倍速</option><option value="0.65">0.65 倍速</option></select>
+          </div>
+          <p class="number-source" id="numbers-source"></p>
+          <p id="numbers-notice" role="status"></p>
+        </div>
+        <form id="numbers-practice" class="number-form">
+          <p id="numbers-guide"></p>
+          <label for="numbers-answer">你的答案</label>
+          <input id="numbers-answer" autocomplete="off">
+          <div class="number-controls">
+            <button class="primary" type="submit">检查答案</button>
+            <button class="secondary" id="numbers-show" type="button">看答案</button>
+          </div>
+          <p id="numbers-feedback" aria-live="polite"></p>
+        </form>
+        <p id="numbers-reveal" aria-live="polite"></p>
+        <div class="number-controls">
+          <button class="secondary" id="numbers-prev" type="button">上一题</button>
+          <button class="secondary" id="numbers-next" type="button">下一题</button>
+        </div>
+      </section>
+      <h3 class="human-numbers-title" id="human-numbers-title" hidden>真人录音 · 数字辨听</h3>
       <div id="exercise"></div>
       <p class="status" id="status" role="status"></p>
-      <aside class="extension" id="numbers-extension" aria-label="数字听力扩展练习" hidden>
-        <a href="https://a1-zahlen-hoeren.sugaryhill512.chatgpt.site/" target="_blank" rel="noopener">A1 数字听力扩展练习 ↗</a>
-        <span>在新标签页打开，需用 ChatGPT 登录。</span>
-      </aside>
     </section>
     <footer><span>Hörbar · 德语听力训练</span><a href="#sources">录音来源与授权</a></footer>
     <section id="sources" class="credits" hidden></section>
