@@ -1,3 +1,5 @@
+import { commonGermanWords, commonVerbExamples, commonGrammarWord, commonVerbWord } from './word-lookup.js?v=2';
+
 let dictionaries;
 
 async function loadDictionaries() {

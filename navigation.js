@@ -1,11 +1,12 @@
 const entries = [
+  ['daily', '每日作业', 'daily/'],
   ['words', '单词本', 'pocket/'],
   ['grammar', '语法速查', 'pocket/#grammar-cases'],
   ['reductions', '连读弱读', '#reductions'],
   ['numbers', '数字听力', '#numbers'],
   ['everyday', '生活口语', '#everyday'],
   ['loop', '洗脑循环', '#loop'],
-  ['notebook', '错题本', '#notebook'],
+  ['notebook', '错题本', 'daily/#errors'],
 ];
 
 export function mountModuleNav(nav, base) {

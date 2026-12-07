@@ -1,24 +1,6 @@
-// The two cards published on Deutsch Hörlabor's /hoeren/ page.
-const cards = [
-  {
-    id: 'kann-er',
-    chunk: 'Kann er',
-    spoken: 'Kann er morgen kommen?',
-    zh: '他明天能来吗？',
-    focus: 'Kann‿er',
-    tip: '只发一次 n，不在 kann 和 er 之间停。er 不重读时，有时轻得像个短促的「啊」；也可能仍听到清楚的 er。',
-  },
-  {
-    id: 'hab-ich',
-    chunk: 'Hab ich',
-    spoken: 'Das hab ich schon gemacht.',
-    full: 'Das habe ich schon gemacht.',
-    zh: '这个我已经做过了。',
-    focus: 'hab‿ich',
-    tip: 'habe 末尾的 e 省掉了。说 hab ich 时，嘴唇闭一下收住 hab 的尾音，再直接接 ich 的元音，中间不要加一个「呃」。',
-  },
-];
-
+import { cards } from './cards.js';
+import { isCorrect, reductions } from '../study/questions.js';
+import { recordPractice } from '../study/store.js';
 export function mountReductionPractice(root) {
   const el = name => root.querySelector('#reduction-' + name);
   const sound = el('audio');
@@ -53,6 +35,8 @@ export function mountReductionPractice(root) {
     el('focus').textContent = card.focus;
     el('full').textContent = card.full ? '完整说法 · ' + card.full : '';
     el('tip').textContent = card.tip;
+    el('input').value = '';
+    el('result').textContent = '';
     el('demo-row').hidden = card.id !== 'kann-er';
     answer.hidden = true;
     reveal.setAttribute('aria-expanded', 'false');
@@ -96,6 +80,19 @@ export function mountReductionPractice(root) {
     answer.hidden = !answer.hidden;
     reveal.setAttribute('aria-expanded', String(!answer.hidden));
     reveal.textContent = answer.hidden ? '看原句' : '隐藏原句';
+  };
+  el('dictation').onsubmit = async event => {
+    event.preventDefault();
+    const typed = el('input').value.trim();
+    if (!typed) return;
+    const question = reductions[index];
+    const correct = isCorrect(question,typed);
+    el('result').textContent = correct?'答对了。':'需要重练。';
+    answer.hidden = false;
+    reveal.setAttribute('aria-expanded','true');
+    reveal.textContent = '隐藏原句';
+    try { await recordPractice(question,correct,'reductions'); }
+    catch { el('result').textContent = '判题完成，但无法保存。'; }
   };
   demo.addEventListener('play', () => {
     playback++;

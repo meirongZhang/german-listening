@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#201a17">
   <meta name="description" content="用德国母语者录音练习德语听力、数字辨听和日常口语。">
   <title>Hörbar · 德语听力训练</title>
-  <link rel="stylesheet" href="./style.css?v=4">
-  <script type="module" src="./app.js?v=5"></script>
+  <link rel="stylesheet" href="./style.css?v=5">
+  <script type="module" src="./app.js?v=6"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="frame bar">
-      <a class="brand" href="./pocket/" aria-label="Hörbar 首页"><span class="mark" aria-hidden="true">▮▥▮</span> Hörbar<span class="dot">.</span></a>
+      <a class="brand" href="./daily/" aria-label="Hörbar 首页"><span class="mark" aria-hidden="true">▮▥▮</span> Hörbar<span class="dot">.</span></a>
       <span class="header-label">Deutsch hören <span>／</span> 德语听力训练</span>
     </div>
   </header>
@@ -97,6 +97,12 @@
           <p><strong id="reduction-focus" lang="de"></strong></p>
           <p id="reduction-tip"></p>
         </div>
+        <form id="reduction-dictation" class="quiz">
+          <label for="reduction-input">整句听写</label>
+          <input id="reduction-input" lang="de" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="secondary">检查听写</button>
+          <p id="reduction-result" role="status"></p>
+        </form>
         <div class="actions">
           <button type="button" class="secondary" id="reduction-reveal" aria-expanded="false" aria-controls="reduction-answer">看原句</button>
           <button type="button" class="secondary" id="reduction-previous">上一句</button>

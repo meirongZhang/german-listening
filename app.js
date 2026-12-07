@@ -1,7 +1,9 @@
 import { clips, license, modules, practice, source } from './lessons.js?v=3';
-import { mountNumberPractice } from './numbers/practice.js';
-import { mountReductionPractice } from './reductions/practice.js';
-import { mountModuleNav, setCurrentModule } from './navigation.js';
+import { mountNumberPractice } from './numbers/practice.js?v=2';
+import { mountReductionPractice } from './reductions/practice.js?v=2';
+import { mountModuleNav, setCurrentModule } from './navigation.js?v=2';
+import { isCorrect, listeningQuestion } from './study/questions.js';
+import { recordPractice } from './study/store.js';
 
 const byId = id => document.getElementById(id);
 const audio = byId('audio');
@@ -13,13 +15,9 @@ const numberPractice = byId('number-practice');
 const stopNumberPractice = mountNumberPractice(numberPractice, () => audio.pause());
 const reductionPractice = byId('reduction-practice');
 const stopReductionPractice = mountReductionPractice(reductionPractice);
-const savedKey = 'horbar-mistakes-v1';
 const rates = [0.75, 1, 1.25];
 const positions = {};
 let section = 'real';
-let mistakes = readMistakes();
-let activeReview = null;
-let choice = null;
 let revealed = false;
 let loopClip = 'morning';
 let looping = true;
@@ -27,30 +25,8 @@ let rate = 1;
 let bars = [];
 let mediaToken = 0;
 
-function readMistakes() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(savedKey) || '[]');
-    return new Set(Array.isArray(saved) ? saved.filter(id => practice.some(item => item.id === id)) : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveMistakes() {
-  try {
-    localStorage.setItem(savedKey, JSON.stringify([...mistakes]));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function lessonList() {
   return practice.filter(item => item.module === section);
-}
-
-function currentLesson() {
-  return section === 'notebook' ? activeReview : lessonList()[positions[section] || 0];
 }
 
 const moduleLinks = mountModuleNav(nav, new URL('./', import.meta.url));
@@ -65,8 +41,8 @@ credits.innerHTML = '<h2>录音来源与授权</h2><p>标注为真人录音的�
 
 function renderRoute() {
   const hash = location.hash.slice(1);
-  if (!hash) {
-    location.replace(new URL('./pocket/', import.meta.url));
+  if (!hash || hash==='notebook') {
+    location.replace(new URL(hash==='notebook'?'./daily/#errors':'./daily/', import.meta.url));
     return;
   }
   if (section === 'numbers' && hash !== 'numbers') stopNumberPractice();
@@ -83,7 +59,6 @@ function renderRoute() {
   }
   credits.hidden = true;
   section = Object.hasOwn(modules, hash) ? hash : 'real';
-  activeReview = null;
   setCurrentModule(moduleLinks, section);
   render();
 }
@@ -92,7 +67,6 @@ function render() {
   mediaToken++;
   audio.pause();
   bars = [];
-  choice = null;
   revealed = false;
   status.textContent = '';
   const isNumbers = section === 'numbers';
@@ -115,28 +89,17 @@ function render() {
     return;
   }
 
-  const item = currentLesson();
+  const item = lessonList()[positions[section] || 0];
   const isLoop = section === 'loop';
   if (!item && !isLoop) {
     audio.removeAttribute('src');
     audio.load();
-    if (section !== 'notebook') {
-      counter.textContent = '';
-      exercise.innerHTML = '<p>暂无练习。</p>';
-      return;
-    }
-
-    counter.textContent = mistakes.size + ' 题';
-    exercise.innerHTML = mistakes.size ? '<ul class="review-list">' + practice
-      .filter(lesson => mistakes.has(lesson.id))
-      .map(lesson => '<li><span>' + modules[lesson.module].title + ' · 第 ' +
-        (modules[lesson.module].exercises.findIndex(row => row[0] === lesson.clip) + 1) +
-        ' 题</span><button class="secondary" data-review="' + lesson.id + '">复习这题</button></li>').join('') +
-      '</ul>' : '<p>还没有待复习的题目。</p><a href="#real">去做真人听力</a>';
+    counter.textContent = '';
+    exercise.innerHTML = '<p>暂无练习。</p>';
     return;
   }
   const id = isLoop ? loopClip : item.clip;
-  counter.textContent = isLoop ? '' : section === 'notebook' ? '复习中' :
+  counter.textContent = isLoop ? '' :
     ((positions[section] || 0) + 1) + ' / ' + lessonList().length;
   exercise.innerHTML = (isLoop ? '<div class="actions"><label for="clip">练习录音</label>' +
     '<select id="clip">' + Object.entries(clips).map(([key, [, text]]) =>
@@ -171,15 +134,15 @@ function answer(id, note, hidden = false) {
 }
 
 function quiz(item) {
-  return '<div class="quiz"><p>' + modules[item.module].prompt + '</p><div class="choices">' +
-    item.choices.map((value, i) => '<button class="choice" data-choice="' + i + '"' +
-      (item.module === 'real' ? ' lang="de"' : '') + '>' + value + '</button>').join('') + '</div>' +
-    answer(item.clip, item.note, true) + '<div class="actions"><button class="secondary" data-action="answer">显示原文</button>' +
-    (section === 'notebook' ? '<button class="primary" data-action="back">返回错题本</button>' :
-      '<button class="secondary" data-action="previous"' + ((positions[section] || 0) === 0 ? ' disabled' : '') +
-      '>上一题</button><button class="primary" data-action="next">' +
-      ((positions[section] || 0) === lessonList().length - 1 ? '回到第一题' : '下一题') +
-      '</button>') + '</div></div>';
+  return '<form class="quiz"><p>听录音，写出你听到的德语。</p><label for="listen-answer">你的答案</label>' +
+    '<input id="listen-answer" lang="de" autocomplete="off" spellcheck="false" required>' +
+    answer(item.clip,item.note,true) +
+    '<div class="actions"><button type="submit" class="primary">检查答案</button>' +
+    '<button type="button" class="secondary" data-action="answer">显示原文</button>' +
+    '<button type="button" class="secondary" data-action="previous"' + ((positions[section] || 0) === 0 ? ' disabled' : '') +
+    '>上一题</button><button type="button" class="primary" data-action="next">' +
+    ((positions[section] || 0) === lessonList().length - 1 ? '回到第一题' : '下一题') +
+    '</button></div></form>';
 }
 
 function formatTime(seconds) {
@@ -211,43 +174,26 @@ async function playAudio(restart = false) {
   }
 }
 
-function selectChoice(button) {
-  if (choice !== null || revealed) return;
-  const item = currentLesson();
-  choice = Number(button.dataset.choice);
-  const correct = choice === item.correct;
-  let message = '答对了。';
-  if (!correct) {
-    mistakes.add(item.id);
-    message = saveMistakes() ? '已加入错题本。' : '已记录错题，本次关闭页面后无法保存。';
-  } else if (section === 'notebook') {
-    mistakes.delete(item.id);
-    message = saveMistakes() ? '答对了，已移出错题本。' : '本次已移出错题本，无法保存更改。';
-  }
-  showAnswer();
-  status.textContent = message;
-}
-
-function showAnswer() {
+function showAnswer(skipped) {
+  if (revealed) return;
+  const question = listeningQuestion(lessonList()[positions[section] || 0].clip);
+  const input = exercise.querySelector('#listen-answer');
+  if (!skipped && !input.value.trim()) return;
+  const correct = !skipped && isCorrect(question,input.value);
   revealed = true;
-  const item = currentLesson();
-  exercise.querySelectorAll('[data-choice]').forEach((button, i) => {
-    button.disabled = true;
-    if (i === item.correct) button.dataset.result = 'correct';
-    else if (i === choice) button.dataset.result = 'wrong';
-  });
+  input.disabled = true;
+  exercise.querySelector('[type=submit]').disabled = true;
   exercise.querySelector('.answer').hidden = false;
   exercise.querySelector('[data-action="answer"]').disabled = true;
+  status.textContent = correct?'答对了。':'需要重练。';
+  recordPractice(question,correct,'listen').catch(()=>{status.textContent='判题完成，但无法保存。';});
 }
+
+exercise.addEventListener('submit', event=>{event.preventDefault();showAnswer(false);});
 
 exercise.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  if (button.dataset.choice !== undefined) selectChoice(button);
-  if (button.dataset.review) {
-    activeReview = practice.find(item => item.id === button.dataset.review);
-    render();
-  }
   switch (button.dataset.action) {
     case 'play':
       if (audio.paused) playAudio();
@@ -263,7 +209,7 @@ exercise.addEventListener('click', event => {
       button.textContent = '循环 ' + (looping ? '开' : '关');
       break;
     case 'answer':
-      showAnswer();
+      showAnswer(true);
       break;
     case 'next':
       positions[section] = ((positions[section] || 0) + 1) % lessonList().length;
@@ -271,10 +217,6 @@ exercise.addEventListener('click', event => {
       break;
     case 'previous':
       positions[section]--;
-      render();
-      break;
-    case 'back':
-      activeReview = null;
       render();
       break;
   }

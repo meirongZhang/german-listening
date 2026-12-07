@@ -1,13 +1,15 @@
 import { banks } from './questions.js';
+import { day } from '../study/calendar.js';
+import { readStudy, recordPractice } from '../study/store.js';
+import { migrateMistakes, numberQuestion } from '../study/legacy.js';
+import { isCorrect } from '../study/questions.js';
 
 export function mountNumberPractice(root, onPlay) {
   const el = id => root.querySelector('#numbers-' + id);
   const audio = el('audio');
   const items = Object.entries(banks).flatMap(([category,bank])=>bank.questions.map(q=>({...q,category})));
-  let errors;
-  try { errors = new Set(JSON.parse(localStorage.getItem('a1-listening-errors') || '[]')); }
-  catch { errors = new Set(); }
-  const save = () => { try { localStorage.setItem('a1-listening-errors',JSON.stringify([...errors])); } catch {} };
+  let errors = new Set();
+  const ready = migrateMistakes().catch(()=>{});
   let filter = 'mixed', mode = 'dictation', queue = [], index = 0, generation = 0;
   let drafts = new Map(), timer, active = false;
   const current = () => queue[index];
@@ -119,16 +121,6 @@ export function mountNumberPractice(root, onPlay) {
     }
     say();
   }
-  function normalized(raw,category) {
-    const value = raw.trim();
-    if (category==='codes') return value.replace(/[\s()-]/g,'');
-    if (category==='dates'||category==='times') {
-      const parts = value.match(/^(\d{1,2})\s*[.:／/-]\s*(\d{1,2})\.?$/);
-      return parts ? Number(parts[1])+':'+Number(parts[2]) : null;
-    }
-    const clean = value.replace(/\s*€$/,'').replace(',','.');
-    return /^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(clean) ? Number(clean) : null;
-  }
   function displayAnswer(target, q, right = false) {
     const germanLine = document.createElement('span');
     germanLine.lang = 'de';
@@ -140,12 +132,29 @@ export function mountNumberPractice(root, onPlay) {
     const q = current();
     const value = el('answer').value;
     if (!reveal && !value.trim()) { el('feedback').textContent='先写下你听到的内容。'; return; }
-    const right = !reveal && normalized(value,q.category)===normalized(q.answer,q.category);
-    if (right) errors.delete(q.id); else errors.add(q.id);
-    save();
+    const question = numberQuestion(q);
+    const right = !reveal && isCorrect(question,value);
+    ready.then(()=>recordPractice(question,right,'numbers')).catch(()=>{
+      el('notice').textContent='判题完成，但无法保存。';
+    });
     displayAnswer(el('feedback'),q,right);
   }
-  el('mode').onchange = e=>{ mode=e.target.value; reset(); };
+  el('mode').onchange = async e=>{
+    const selected = e.target.value;
+    if (selected==='errors') {
+      try {
+        await ready;
+        const {progress} = await readStudy();
+        errors = new Set(items.filter(q=>progress.errors['number:'+q.id]?.due<=day()).map(q=>q.id));
+      } catch {
+        el('notice').textContent='暂时无法读取错题。';
+        return;
+      }
+    }
+    if (el('mode').value!==selected) return;
+    mode=selected;
+    reset();
+  };
   el('shuffle').onclick = () => reset(true);
   el('play').onclick = () => play();
   el('repeat').onclick = () => {

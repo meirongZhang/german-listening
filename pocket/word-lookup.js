@@ -1,6 +1,6 @@
 // Common words for immediate lookups, including when offline.
 // Columns: headword | Chinese meaning | article | plural.
-const commonGermanWords = new Map(`
+export const commonGermanWords = new Map(`
 Apfel|苹果|der|Äpfel
 Arbeit|工作|die|Arbeiten
 Arzt|医生|der|Ärzte
@@ -141,7 +141,7 @@ wollen|想要
 }));
 
 // Verb forms used for frequent A1 entries without a network lookup.
-const commonGermanVerbs = new Map(`
+export const commonGermanVerbs = new Map(`
 abholen|holt ab|holte ab|abgeholt|haben
 anfangen|fängt an|fing an|angefangen|haben
 ankommen|kommt an|kam an|angekommen|sein
@@ -222,7 +222,7 @@ zeigen|zeigt|zeigte|gezeigt|haben
 }));
 
 // Short original bilingual examples: present, simple past, and perfect.
-const commonVerbExamples = new Map(`
+export const commonVerbExamples = new Map(`
 gehen~Er geht in die Küche. | 他走进厨房。~Er ging nach Hause. | 他回家了。~Er ist zum Arzt gegangen. | 他去看医生了。
 gewinnen~Sie gewinnt das Spiel. | 她赢了这场比赛。~Er gewann gestern einen Preis. | 他昨天得了一个奖。~Wir haben das Spiel gewonnen. | 我们赢了这场比赛。
 essen~Sie isst ein Brot. | 她在吃面包。~Sie aß einen Apfel. | 她吃了一个苹果。~Sie hat schon gegessen. | 她已经吃过了。
@@ -358,7 +358,7 @@ zwischen|在……之间、到……之间|Dativ（位置）或 Akkusativ（方�
  const [de,zh,prepCase,prepPattern]=line.split('|');
  commonGrammarEntries.set(de,{de,zh,pos:'介词',prepCase,prepPattern});
 }
-function commonGrammarWord(word){
+export function commonGrammarWord(word){
  const exact=commonGrammarEntries.get(word);
  if(exact)return exact;
  const lemma=commonAdjectiveForms.get(word);
@@ -376,7 +376,7 @@ for (const [lemma,entry] of commonGermanVerbs) {
   }
  }
 }
-function commonVerbWord(word){
+export function commonVerbWord(word){
  const original=commonGermanVerbs.get(word);
  if(original)return original;
  const lemma=commonInflectedVerbs.get(word);

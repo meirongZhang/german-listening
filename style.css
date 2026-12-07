@@ -27,7 +27,7 @@ h1 span{color:var(--accent)}
 .record{width:min(100%,184px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#2e2520 0 2px,#49382c 3px 4px,#2a211c 5px 8px);box-shadow:8px 11px 0 #d9c4a4, inset 0 0 18px #211710;transform:rotate(-14deg)}
 .record-label{display:grid;place-content:center;width:45%;aspect-ratio:1;border-radius:50%;background:#e98658;color:#281c17;font:bold clamp(.6rem,2.1vw,1.3rem)/.87 Georgia,serif;text-align:center;position:relative}
 .record-label span{position:absolute;bottom:15%;right:19%;color:#512818}
-.module-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.module-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:22px}
 .module-nav a{min-height:49px;display:grid;place-items:center;text-align:center;padding:5px;border:1px solid var(--line);border-radius:11px;text-decoration:none;font-weight:650;font-size:.92rem;background:var(--card)}
 .module-nav a:hover,button.secondary:hover{border-color:var(--accent)}
 .module-nav a[aria-current]{background:var(--dark);color:var(--paper);border-color:var(--dark)}
@@ -63,6 +63,7 @@ h2{margin:0;font-size:1.42rem}
 .time{margin-left:auto;color:#e9dacb;font: .79rem ui-monospace,monospace;white-space:nowrap}
 .quiz{margin-top:16px}
 .quiz p{line-height:1.6;margin:0 0 10px}
+.quiz input{display:block;width:min(100%,360px);min-height:44px;margin:6px 0 9px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;color:var(--ink);background:var(--paper)}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .choice{overflow-wrap:anywhere}
 .choice[data-result="correct"]{background:#e3eedb;border-color:#487647;color:#28522a}
@@ -72,7 +73,7 @@ h2{margin:0;font-size:1.42rem}
 .answer p{margin:4px 0}
 .answer strong[lang]{font-size:1.18rem}
 .actions{margin-top:14px}
-.actions .primary{margin-left:auto}
+.actions .primary:last-child{margin-left:auto}
 .status{color:var(--accent);margin:0;line-height:1.5}
 .status:not(:empty){margin-top:10px}
 .number-practice h2{margin:0 0 10px}
