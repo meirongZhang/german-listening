@@ -1,6 +1,7 @@
 import { clips, license, modules, practice, source } from './lessons.js?v=3';
 import { mountNumberPractice } from './numbers/practice.js';
 import { mountReductionPractice } from './reductions/practice.js';
+import { mountModuleNav, setCurrentModule } from './navigation.js';
 
 const byId = id => document.getElementById(id);
 const audio = byId('audio');
@@ -52,8 +53,7 @@ function currentLesson() {
   return section === 'notebook' ? activeReview : lessonList()[positions[section] || 0];
 }
 
-nav.innerHTML = Object.entries(modules).map(([id, info]) =>
-  '<a href="#' + id + '" data-section="' + id + '">' + info.title + '</a>').join('');
+const moduleLinks = mountModuleNav(nav, new URL('./', import.meta.url));
 
 credits.innerHTML = '<h2>录音来源与授权</h2><p>标注为真人录音的音频由德国柏林母语者 ' +
   '<a href="https://commons.wikimedia.org/wiki/User:Jeuwre">Jeuwre</a>。音频由 Wikimedia Commons 提供，采用 ' +
@@ -65,9 +65,18 @@ credits.innerHTML = '<h2>录音来源与授权</h2><p>标注为真人录音的�
 
 function renderRoute() {
   const hash = location.hash.slice(1);
+  if (!hash) {
+    location.replace(new URL('./pocket/', import.meta.url));
+    return;
+  }
   if (section === 'numbers' && hash !== 'numbers') stopNumberPractice();
   if (section === 'reductions' && hash !== 'reductions') stopReductionPractice();
   if (hash === 'sources') {
+    if (!byId('module-title').textContent) {
+      section = 'reductions';
+      setCurrentModule(moduleLinks, section);
+      render();
+    }
     credits.hidden = false;
     credits.scrollIntoView();
     return;
@@ -75,10 +84,7 @@ function renderRoute() {
   credits.hidden = true;
   section = Object.hasOwn(modules, hash) ? hash : 'real';
   activeReview = null;
-  for (const link of nav.querySelectorAll('a')) {
-    if (link.dataset.section === section) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
+  setCurrentModule(moduleLinks, section);
   render();
 }
 

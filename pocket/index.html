@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#201a17">
+  <title>单词本 · Hörbar</title>
+  <link rel="stylesheet" href="../style.css?v=4">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./word-lookup.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame bar">
+      <a class="brand" href="./" aria-label="Hörbar 首页"><span class="mark" aria-hidden="true">▮▥▮</span> Hörbar<span class="dot">.</span></a>
+      <span class="header-label">Deutsch hören <span>／</span> 德语听力训练</span>
+    </div>
+  </header>
+  <div class="frame">
+    <nav class="module-nav" id="modules" aria-label="训练模块"></nav>
+    <div class="pocket-toolbar">
+      <span class="toolbar-title" id="module-name">单词本</span>
+      <button type="button" class="voice-toggle" id="voice-toggle" data-act="toggle-voice" aria-pressed="false">合成朗读：关</button>
+      <small id="status">保存在本机</small>
+    </div>
+    <div class="navwrap"><nav class="nav" id="nav" aria-label="单词本子模块"></nav></div>
+    <main id="app"></main>
+    <footer class="wordbook-footer">
+      <div class="pocket-links">
+        <a href="./dictionary/NOTICE.md">词典来源与授权</a>
+        <a href="../#sources">录音来源与授权</a>
+      </div>
+    </footer>
+  </div>
+<dialog id="delete-dialog" class="ask-dialog" aria-labelledby="delete-title">
+ <div class="stack">
+  <h2 id="delete-title">删除词卡</h2>
+  <p id="delete-message"></p>
+  <ul class="delete-review" id="delete-preview"></ul>
+  <div class="grid">
+   <button id="delete-cancel" type="button" data-act="cancel-delete-cards">取消</button>
+   <button id="delete-commit" type="button" class="primary" data-act="commit-delete-cards">确认删除</button>
+  </div>
+  <small id="delete-status" role="status"></small>
+ </div>
+</dialog>
+<dialog id="tap-dialog" class="ask-dialog" aria-labelledby="tap-title">
+ <form id="tap-entry" class="stack">
+  <div class="row"><h2 id="tap-title">加入词库</h2><button type="button" data-act="tap-close">关闭</button></div>
+  <label>德语<input name="de" lang="de" maxlength="500" required></label>
+  <label id="tap-type-label" hidden>词卡类型<select name="type"><option>单词</option><option>词组</option><option>短语</option><option>固定搭配</option><option>句型</option></select></label>
+  <label>中文释义<input name="zh" maxlength="500" placeholder="填入这个词的意思" required></label>
+  <fieldset class="panel stack entry-examples">
+   <legend>例句与用法</legend>
+   <label>德语例句<textarea name="exDe" lang="de" rows="2" maxlength="2400" placeholder="例如 Ich warte auf den Bus."></textarea></label>
+   <label>中文翻译<textarea name="exZh" rows="2" maxlength="2400"></textarea></label>
+   <label>用法说明<textarea name="usage" rows="2" maxlength="4000" placeholder="可写常用搭配、语法或使用场景"></textarea></label>
+  </fieldset>
+  <div class="grid">
+   <label>名词冠词<select name="article"><option value="">无／暂不填</option><option>der</option><option>die</option><option>das</option></select></label>
+   <label>复数<input name="plural" lang="de" maxlength="500"></label>
+  </div>
+  <label>词性<select name="tapPos"><option>普通</option><option>名词</option><option>动词</option><option>形容词</option><option>介词</option></select></label>
+  <details id="tap-verb">
+   <summary>动词形式</summary>
+   <div class="grid">
+    <label>不定式<input name="inf" lang="de"></label>
+    <label>第三人称现在时<input name="present" lang="de"></label>
+    <label>过去式<input name="preterite" lang="de"></label>
+    <label>过去分词<input name="participle" lang="de"></label>
+    <label>完成时助动词<select name="aux"><option value="">暂不填</option><option>haben</option><option>sein</option><option>haben / sein</option></select></label>
+   </div>
+   <label>例句（每行一句，德语 | 中文）<textarea name="verbExamples" rows="3" maxlength="2400"></textarea></label>
+  </details>
+  <div id="tap-pos-details" class="stack"></div>
+  <small id="tap-lookup" class="muted" role="status"></small>
+  <a id="tap-dictionary-source" hidden href="https://zh.wiktionary.org/" target="_blank" rel="noopener noreferrer">中文维基词典 · CC BY-SA 4.0</a>
+  <div class="grid">
+   <button type="button" data-act="tap-speak">重听德语</button>
+   <button id="tap-save" type="submit" class="primary">保存词条</button>
+  </div>
+  <div id="tap-status" role="status"></div>
+ </form>
+</dialog>
+<div class="notice" id="notice" role="status"></div><input hidden type="file" id="backup" accept=".json,application/json">
+</body>
+</html>
