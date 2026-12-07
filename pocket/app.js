@@ -1,4 +1,5 @@
 import { objectFeatures } from './topics.js';
+import { isSentence } from '../study/word-kinds.js';
 import { openDB, updateVocabulary, recordPractice, readStudy, subscribeStudy } from '../study/store.js';
 import { day, dayOffset, scheduleWord } from '../study/calendar.js';
 import { seedVocabulary, initial, entryKey, uid } from '../study/vocabulary.js';
@@ -35,10 +36,11 @@ async function change(fn) {
  } finally { busy = false; }
 }
 const button=(label,action,cls='')=>'<button type="button" class="'+cls+'" data-act="'+action+'">'+label+'</button>';
-const due=(today=day())=>state.words.filter(w=>w.due<=today).sort((a,b)=>a.due.localeCompare(b.due));
-const dueTomorrow=(today=day())=>state.words.filter(w=>w.due===dayOffset(1,today));
+const wordbookWords=()=>state.words.filter(word=>!isSentence(word));
+const due=(today=day())=>wordbookWords().filter(w=>w.due<=today).sort((a,b)=>a.due.localeCompare(b.due));
+const dueTomorrow=(today=day())=>wordbookWords().filter(w=>w.due===dayOffset(1,today));
 const reviewSelections={today:new Set(),tomorrow:new Set(),new:new Set()};
-const addedOn=date=>state.words.filter(w=>w.added===date).reverse();
+const addedOn=date=>wordbookWords().filter(w=>w.added===date).reverse();
 let reviewAddedDay='';
 let reviewListDay='today';
 function reviewListWords(){return reviewListDay==='new'?addedOn(reviewAddedDay||day()):reviewListDay==='tomorrow'?dueTomorrow():due()}
@@ -247,13 +249,13 @@ let selectingLibraryCards=false;
 const librarySelection=new Set();
 function filteredLibraryWords(){
  const key=search.trim().toLowerCase();
- return state.words.filter(w=>[wordLabel(w),w.zh,w.tags,w.type].some(v=>v?.toLowerCase().includes(key)));
+ return wordbookWords().filter(w=>[wordLabel(w),w.zh,w.tags,w.type].some(v=>v?.toLowerCase().includes(key)));
 }
 function rows(){
  return filteredLibraryWords().reverse().map(w=>selectingLibraryCards
   ?'<label class="panel queue-card"><input type="checkbox" name="libraryCard" value="'+e(w.id)+'"'+(librarySelection.has(w.id)?' checked':'')+'><span><b lang="de">'+e(wordLabel(w))+'</b><small>'+e(w.zh)+'</small></span></label>'
   :'<div class="compound-entry"><div class="panel row word"><div><b lang="de">'+tapText(wordLabel(w),'',false)+'</b><div>'+e(w.zh)+'</div><small>'+e([w.type,w.tags,w.added].filter(Boolean).join(' · '))+'</small></div><div class="row">'+voiceButton(spokenParts(wordLabel(w),w.exDe))+button('编辑','edit:'+w.id)+'</div></div>'+verbForms(w)+compoundDetails(w)+'</div>'
- ).join('')||'<div class="panel muted">'+(state.words.length?'没有匹配的词条。':'词库是空的。添加自己的词条，或载入练习示例。')+'</div>';
+ ).join('')||'<div class="panel muted">'+(wordbookWords().length?'没有匹配的词条。':'词库是空的。添加自己的词条，或载入练习示例。')+'</div>';
 }
 function librarySelectionBar(){
  if(!selectingLibraryCards)return '';
@@ -281,13 +283,15 @@ function topicVocabulary(){
    '</ul></details>').join('')+'</details></details>';
 }
 function library(){
- return '<section class="stack"><div class="row"><h1>我的词库</h1><small>'+state.words.length+' 条</small>'+
- (state.words.length?button(selectingLibraryCards?'退出选择':'选择词卡','toggle-library-selection'):'')+'</div>'+
+ const count=wordbookWords().length;
+ return '<section class="stack"><div class="row"><h1>我的词库</h1><small>'+count+' 条</small>'+
+ (count?button(selectingLibraryCards?'退出选择':'选择词卡','toggle-library-selection'):'')+'</div>'+
  '<div class="row toolbar">'+button('＋ 添加','add','primary')+button('从文本取词','paste-words')+button('批量导入','batch')+button('复合词示例','compounds')+'</div>'+
  '<div class="row dictionary-search"><input aria-label="搜索词库" id="search" value="'+e(search)+'" placeholder="搜索德语、中文、标签">'+button('查词','lookup')+'</div>'+
  topicVocabulary()+librarySelectionBar()+'<div class="stack" id="wordlist">'+rows()+'</div>'+
- (!state.words.length?button('载入练习示例','seed'):'')+'<div class="grid">'+button('导出 JSON','export')+button('导入 JSON','import')+'</div>'+'<a class="secondary legacy-listening" href="../#real">真人录音听辨</a>'+
- (state.words.length?button('清空词卡','clear-cards','clear-cards'):'')+
+ (!count?button('载入练习示例','seed'):'')+'<div class="grid">'+button('导出 JSON','export')+button('导入 JSON','import')+'</div>'+
+ '<div class="grid"><a class="secondary legacy-listening" href="../#everyday">生活口语 · 句子本</a><a class="secondary legacy-listening" href="../#real">真人录音听辨</a></div>'+
+ (count?button('清空词卡','clear-cards','clear-cards'):'')+
  (state.clearedWords?.length?button('恢复已删除的词卡 · '+state.clearedWords.length+' 张','restore-cleared'):'')+'</section>';
 }
 function batchForm(){return '<section class="stack">'+heading('批量录入','library')+'<form class="stack" id="batch"><label>每行一条，第三栏可填写复数<textarea name="lines" rows="7" required placeholder="der Tisch | 桌子 | Tische&#10;Hör auf zu grinsen. | 别再咧嘴笑了。"></textarea></label><button class="primary">导入词条</button></form></section>'}
@@ -412,7 +416,7 @@ function genderHint(w){const rulesByArticle={die:[['ung','-ung'],['heit','-heit'
 function mistakeEntries(){const found=new Map();for(const l of [...state.log].reverse()){if(!l.mode||l.mode==='review')continue;const key=[l.mode,l.id,l.group,l.kind].join('|');if(!found.has(key))found.set(key,l)}return [...found.values()].filter(l=>!l.ok&&state.words.some(w=>w.id===l.id))}
 const eligible=(mode,w)=>mode==='gender'||mode==='case'?w.pos==='名词'&&nounArticles.includes(w.article):mode==='blank'?w.type!=='单词'&&w.de.trim().split(/\s+/).length>1:true;
 function weighted(mode,items){const mistakes=mistakeEntries().filter(l=>l.mode===mode);const weights=items.map(w=>1+2*mistakes.filter(l=>l.id===w.id).length);let x=Math.random()*weights.reduce((a,b)=>a+b,0);return items.find((w,i)=>(x-=weights[i])<0);}
-const practiceWords=mode=>state.words.filter(word=>eligible(mode,word));
+const practiceWords=mode=>wordbookWords().filter(word=>eligible(mode,word));
 function makeQuestion(mode,retry){const items=practiceWords(mode);const pool=items.length>1?items.filter(w=>w.id!==question?.w.id):items;const w=retry?items.find(w=>w.id===retry.id):weighted(mode,pool);if(!w)return null;
 if(mode==='case')return caseQuestion(w,retry?.group,retry?.kind);
 if(mode==='gender')return {mode,w,prompt:w.de,label:w.zh,group:w.article,answer:w.article,options:nounArticles,why:genderHint(w)};
@@ -872,7 +876,7 @@ function restoreStoredCards(next){
 const deleteDialog=document.querySelector('#delete-dialog');
 let pendingCardRemoval=null;
 function showCardRemoval(clearAll){
- const words=clearAll?state.words:state.words.filter(word=>librarySelection.has(word.id));
+ const words=wordbookWords().filter(word=>clearAll||librarySelection.has(word.id));
  if(!words.length||busy)return;
  pendingCardRemoval={ids:new Set(words.map(word=>word.id)),clearAll};
  document.querySelector('#delete-title').textContent=clearAll?'清空词库':'删除选中的词卡';

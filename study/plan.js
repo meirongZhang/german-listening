@@ -1,6 +1,7 @@
 import { dayOffset, scheduleWord, weekStart } from './calendar.js';
 import { isCorrect, listening, reductions, sentences, wordQuestion } from './questions.js';
 import { noteResult } from './store.js';
+import { isSentence } from './word-kinds.js';
 
 export const definitions = [
   {id:'review', title:'到期复习', count:0, target:90, minutes:.42, unit:'项', link:'pocket/'},
@@ -35,7 +36,7 @@ export function settingsOf(raw = {}) {
   return result;
 }
 
-const isChunk = word => word.type !== '单词';
+const isChunk = word => word.type !== '单词' || isSentence(word);
 const learned = word => Boolean(word.memory || word.reps || word.interval);
 const unique = items => [...new Map(items.map(item => [item.id,item])).values()];
 const shift = (items, offset) => items.map((_,i) => items[(offset+i)%items.length]);

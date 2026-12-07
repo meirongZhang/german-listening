@@ -4,6 +4,7 @@ import { mountReductionPractice } from './reductions/practice.js?v=2';
 import { mountModuleNav, setCurrentModule } from './navigation.js?v=2';
 import { isCorrect, listeningQuestion } from './study/questions.js';
 import { recordPractice } from './study/store.js';
+import { mountSentences } from './everyday/sentences.js';
 
 const byId = id => document.getElementById(id);
 const audio = byId('audio');
@@ -15,6 +16,9 @@ const numberPractice = byId('number-practice');
 const stopNumberPractice = mountNumberPractice(numberPractice, () => audio.pause());
 const reductionPractice = byId('reduction-practice');
 const stopReductionPractice = mountReductionPractice(reductionPractice);
+const sentencePanel = byId('everyday-sentences');
+const sentences = mountSentences(sentencePanel);
+const everydayTabs = byId('everyday-tabs');
 const rates = [0.75, 1, 1.25];
 const positions = {};
 let section = 'real';
@@ -47,6 +51,7 @@ function renderRoute() {
   }
   if (section === 'numbers' && hash !== 'numbers') stopNumberPractice();
   if (section === 'reductions' && hash !== 'reductions') stopReductionPractice();
+  if (section === 'everyday' && hash !== 'everyday') sentences.stop();
   if (hash === 'sources') {
     if (!byId('module-title').textContent) {
       section = 'reductions';
@@ -58,7 +63,7 @@ function renderRoute() {
     return;
   }
   credits.hidden = true;
-  section = Object.hasOwn(modules, hash) ? hash : 'real';
+  section = hash==='everyday-listen' ? 'everyday' : Object.hasOwn(modules, hash) ? hash : 'real';
   setCurrentModule(moduleLinks, section);
   render();
 }
@@ -71,21 +76,33 @@ function render() {
   status.textContent = '';
   const isNumbers = section === 'numbers';
   const isReductions = section === 'reductions';
+  const isEveryday = section === 'everyday';
+  const isSentences = isEveryday && location.hash !== '#everyday-listen';
+  everydayTabs.hidden = !isEveryday;
+  sentencePanel.hidden = !isSentences;
+  if (isEveryday) {
+    for (const link of everydayTabs.querySelectorAll('a')) {
+      const active = link.hash===(isSentences?'#everyday':'#everyday-listen');
+      if (active) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+  }
   numberPractice.hidden = !isNumbers;
   reductionPractice.hidden = !isReductions;
   byId('section-head').hidden = isNumbers;
-  exercise.hidden = isNumbers || isReductions;
+  exercise.hidden = isNumbers || isReductions || isSentences;
   numberPractice.parentElement.setAttribute('aria-labelledby', isNumbers ? 'numbers-title' : 'module-title');
   byId('module-title').textContent = modules[section].title;
   const description = byId('module-description');
-  description.textContent = modules[section].description ?? '';
+  description.textContent = isSentences ? '' : isEveryday ? '听真人录音，写下听到的日常短句。' : modules[section].description ?? '';
   description.hidden = !description.textContent;
   const counter = byId('counter');
-  if (isNumbers || isReductions) {
+  if (isNumbers || isReductions || isSentences) {
     counter.textContent = '';
     exercise.replaceChildren();
     audio.removeAttribute('src');
     audio.load();
+    if (isSentences) sentences.refresh();
     return;
   }
 

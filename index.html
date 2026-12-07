@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#201a17">
   <meta name="description" content="用德国母语者录音练习德语听力、数字辨听和日常口语。">
   <title>Hörbar · 德语听力训练</title>
-  <link rel="stylesheet" href="./style.css?v=5">
-  <script type="module" src="./app.js?v=6"></script>
+  <link rel="stylesheet" href="./style.css?v=6">
+  <script type="module" src="./app.js?v=7"></script>
 </head>
 <body>
   <header class="masthead">
@@ -109,6 +109,34 @@
           <button type="button" class="primary" id="reduction-next">下一句</button>
         </div>
       </div>
+      <nav class="everyday-tabs" id="everyday-tabs" aria-label="生活口语子模块" hidden>
+        <a class="secondary" href="#everyday">句子本</a>
+        <a class="secondary" href="#everyday-listen">真人听写</a>
+      </nav>
+      <section id="everyday-sentences" aria-labelledby="sentence-title" hidden>
+        <div class="sentence-toolbar">
+          <h3 id="sentence-title">句子本</h3>
+          <button type="button" class="secondary" id="sentence-add">添加句子</button>
+        </div>
+        <form class="quiz sentence-form" id="sentence-form" hidden>
+          <label for="sentence-de">德语句子</label>
+          <input id="sentence-de" name="de" lang="de" maxlength="500" required>
+          <label for="sentence-zh">中文意思</label>
+          <input id="sentence-zh" name="zh" maxlength="500" required>
+          <div class="player-controls">
+            <button type="submit" class="primary" id="sentence-save">保存句子</button>
+            <button type="button" class="secondary" id="sentence-cancel">取消</button>
+          </div>
+        </form>
+        <input id="sentence-search" type="search" aria-label="搜索句子" placeholder="搜索德语或中文意思">
+        <p id="sentence-count" role="status">正在加载句子…</p>
+        <ul class="sentence-list" id="sentence-list"></ul>
+        <div class="actions" id="sentence-paging" hidden>
+          <button type="button" class="secondary" id="sentence-previous">上一页</button>
+          <button type="button" class="secondary" id="sentence-next">下一页</button>
+        </div>
+        <p class="status" id="sentence-notice" role="status"></p>
+      </section>
       <div id="exercise"></div>
       <p class="status" id="status" role="status"></p>
     </section>

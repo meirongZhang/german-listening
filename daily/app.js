@@ -7,6 +7,7 @@ import { definitions, settingsOf, currentPlan, createPlan, taskStats, planStatus
 import { stockVocabulary, speakingPrompts, dictionaryReserve, addReserve } from '../study/questions.js';
 import { beginSpeaking } from '../study/speaking.js';
 import { migrateMistakes } from '../study/legacy.js';
+import { isSentence } from '../study/word-kinds.js';
 
 const byId = id => document.getElementById(id);
 const root = byId('study');
@@ -46,7 +47,7 @@ async function replenish(dateKey) {
   const snapshot = await readStudy();
   const config = settingsOf(snapshot.progress.settings);
   if (!config.tasks.words.enabled || snapshot.progress.plans[dateKey]) return;
-  const fresh = snapshot.vocabulary.words.filter(w=>w.type==='单词'&&!w.memory&&!w.interval&&!w.reps).length;
+  const fresh = snapshot.vocabulary.words.filter(w=>w.type==='单词'&&!isSentence(w)&&!w.memory&&!w.interval&&!w.reps).length;
   const needed = config.tasks.words.count-fresh;
   if (needed<=0) return;
   try {
